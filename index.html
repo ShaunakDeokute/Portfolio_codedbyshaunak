@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>codedbyshaunak — Digital Engineering, Web Apps &amp; Automation</title>
+    <meta name="description" content="codedbyshaunak: Udyam-registered digital engineering studio in Nashik offering custom websites, revamps, mobile apps, dedicated systems, WhatsApp Cloud API automation, and MT4/MT5 forex algorithms." />
+    <meta name="theme-color" content="#f5f4f0" />
+    <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #f5f4f0;
+            --bg-alt: #eceae3;
+            --card: #ffffff;
+            --ink: #14161a;
+            --muted: #5a606d;
+            --line: rgba(20, 22, 26, 0.12);
+            --watermark: rgba(20, 22, 26, 0.055);
+            --cyan: #0284c7;
+            --gold: #d97706;
+            --lanyard: #14161a;
+            --shadow-3d: 0 22px 50px rgba(20, 22, 26, 0.11), 0 2px 8px rgba(20, 22, 26, 0.05);
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.dark {
+            --bg: #0f1117;
+            --bg-alt: #141821;
+            --card: #1a1f2b;
+            --ink: #f8fafc;
+            --muted: #94a3b8;
+            --line: rgba(255, 255, 255, 0.12);
+            --watermark: rgba(255, 255, 255, 0.045);
+            --cyan: #38bdf8;
+            --gold: #fbbf24;
+            --lanyard: #2d3748;
+            --shadow-3d: 0 28px 65px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Strict Mobile-First Base */
+        *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+        html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+        body {
+            margin: 0;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.55;
+            overflow-x: clip;
+            max-width: 100%;
+            transition: background 0.35s var(--ease), color 0.35s var(--ease);
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; color: inherit; }
+        img { max-width: 100%; height: auto; display: block; }
+
+        /* Scroll Progress Bar */
+        .scroll-beam {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            z-index: 120;
+            background: linear-gradient(90deg, var(--cyan), var(--gold));
+            transform-origin: left center;
+            transform: scaleX(0);
+            pointer-events: none;
+        }
+
+        /* Sticky Navbar */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(14px);
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            border-bottom: 1px solid var(--line);
+            width: 100%;
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0.7rem 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 0.88rem;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .brand-badge {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: var(--bg);
+            display: grid; place-items: center;
+            font-size: 0.68rem;
+            font-weight: 800;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+        .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
+
+        .nav-links {
+            display: none;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.84rem;
+        }
+        .nav-links a {
+            padding: 0.38rem 0.72rem;
+            border-radius: 999px;
+            color: var(--muted);
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background 0.22s var(--ease), color 0.22s var(--ease);
+        }
+        .nav-links a:hover { color: var(--ink); }
+        .nav-links a.active {
+            background: var(--ink);
+            color: var(--bg);
+            font-weight: 600;
+        }
+
+        .nav-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.44rem 0.82rem;
+            border-radius: 999px;
+            background: var(--ink);
+            color: var(--bg);
+            font-weight: 600;
+            font-size: 0.78rem;
+            border: 1px solid var(--ink);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.2s var(--ease);
+        }
+        .pill-btn:hover { transform: translateY(-2px); }
+
+        .theme-toggle {
+            width: 42px; height: 24px;
+            border-radius: 999px;
+            background: var(--bg-alt);
+            border: 1px solid var(--line);
+            position: relative;
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .theme-toggle::after {
+            content: "";
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: var(--ink);
+            transition: transform 0.28s var(--ease);
+        }
+        body.dark .theme-toggle::after { transform: translateX(18px); background: var(--gold); }
+
+        /* Mobile Scrollable Section Bar */
+        .mobile-subnav-wrap {
+            position: relative;
+            padding: 0 0.9rem 0.6rem;
+        }
+        .mobile-subnav {
+            display: flex;
+            gap: 0.38rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 1.5rem;
+        }
+        .mobile-subnav::-webkit-scrollbar { display: none; }
+        .mobile-subnav a {
+            flex-shrink: 0;
+            font-size: 0.73rem;
+            padding: 0.28rem 0.68rem;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            color: var(--muted);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .mobile-subnav a.active {
+            background: var(--ink);
+            color: var(--bg);
+            border-color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* Layout & Typography */
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 0.95rem; }
+        .section { padding: 3.25rem 0; position: relative; scroll-margin-top: 104px; }
+        .section-alt { background: var(--bg-alt); border-block: 1px solid var(--line); }
+        .eyebrow {
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--cyan);
+            margin: 0 0 0.45rem;
+        }
+        h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.08; color: var(--ink); overflow-wrap: anywhere; }
+        h2 { font-size: clamp(1.6rem, 6.2vw, 2.9rem); font-weight: 700; }
+        .serif-it { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.06em; }
+        .lead { color: var(--muted); max-width: 58ch; margin: 0.6rem 0 0; font-size: 0.92rem; }
+
+        /* 1. HERO */
+        .hero {
+            min-height: calc(100svh - 100px);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 2rem 0 2.5rem;
+        }
+        .watermark {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: clamp(3.4rem, 19vw, 15.5rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: var(--watermark);
+            pointer-events: none;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .hero-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.75rem;
+            align-items: center;
+        }
+        .hero-title {
+            font-size: clamp(1.95rem, 8.2vw, 3.85rem);
+            font-weight: 800;
+            line-height: 1.02;
+            margin: 0.3rem 0 0.75rem;
+            white-space: nowrap;
+            overflow-wrap: normal;
+        }
+        .hero-sub { color: var(--muted); font-size: 0.94rem; max-width: 40ch; margin: 0 0 1rem; }
+        .hero-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.38rem 0.72rem;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            font-size: 0.75rem;
+            font-weight: 500;
+            max-width: 100%;
+        }
+
+        .hero-center { display: flex; flex-direction: column; align-items: center; }
+        .avatar-stage { width: min(220px, 66vw); filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.2)); }
+        .avatar-stage img { border-radius: 20px; }
+        .hero-id-float {
+            margin-top: -16px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 0.6rem 0.85rem;
+            box-shadow: var(--shadow-3d);
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.74rem;
+        }
+        .hero-id-float strong { display: block; font-size: 0.78rem; color: var(--ink); }
+        .hero-id-float span { color: var(--muted); font-size: 0.68rem; }
+
+        .explore-btn {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            padding: 0.74rem 1.15rem;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            font-weight: 600;
+            font-size: 0.86rem;
+            box-shadow: var(--shadow-3d);
+            white-space: nowrap;
+        }
+
+        /* Highlighted Enterprise & Defence NDA Banner */
+        .nda-spotlight {
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--card) 92%, var(--gold) 8%), var(--card));
+            border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+            border-left: 4px solid var(--gold);
+            border-radius: 18px;
+            padding: 1rem 1.1rem;
+            box-shadow: var(--shadow-3d);
+        }
+        .nda-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+        }
+        .nda-badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #111318;
+            background: var(--gold);
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+        }
+        .nda-orgs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+        .nda-org {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: var(--bg-alt);
+            border: 1px solid var(--line);
+            color: var(--ink);
+        }
+        .nda-spotlight p { margin: 0; font-size: 0.86rem; color: var(--ink); }
+        .nda-spotlight span { color: var(--muted); }
+
+        /* 2. STUDIO PROFILE + HANGING LANYARD ID CARD */
+        .about-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.25rem; align-items: center; }
+        .lanyard-rig { display: flex; flex-direction: column; align-items: center; padding-top: 0.4rem; }
+        .lanyard-anchor {
+            width: 14px; height: 14px; border-radius: 50%;
+            background: var(--gold); border: 3px solid var(--card);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); z-index: 3;
+        }
+        .lanyard-swing {
+            display: flex; flex-direction: column; align-items: center;
+            transform-origin: top center; animation: pendulum 5.5s ease-in-out infinite;
+        }
+        .lanyard-swing:hover, .lanyard-swing:focus-within { animation-play-state: paused; }
+        @keyframes pendulum {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+        .lanyard-strap {
+            width: 22px; height: 52px;
+            background: repeating-linear-gradient(180deg, var(--lanyard) 0 10px, rgba(56, 189, 248, 0.35) 10px 12px);
+            border-radius: 0 0 6px 6px; margin-top: -6px;
+        }
+        .lanyard-clip {
+            width: 28px; height: 15px;
+            background: linear-gradient(180deg, #e2e8f0, #64748b);
+            border-radius: 5px; margin-top: -4px; z-index: 2;
+        }
+        .id-perspective { perspective: 1200px; margin-top: -4px; }
+        .id-card {
+            width: min(270px, 86vw); height: 340px;
+            position: relative; transform-style: preserve-3d;
+            transition: transform 0.75s var(--ease); cursor: pointer;
+        }
+        .id-card.flipped { transform: rotateY(180deg); }
+        .id-face {
+            position: absolute; inset: 0; backface-visibility: hidden;
+            border-radius: 20px; padding: 1.3rem;
+            display: flex; flex-direction: column; justify-content: space-between;
+            border: 1px solid var(--line); box-shadow: var(--shadow-3d);
+        }
+        .id-front { background: var(--card); color: var(--ink); }
+        .id-back { background: #111318; color: #f8fafc; transform: rotateY(180deg); border-color: rgba(255, 255, 255, 0.16); }
+        .id-slot { width: 42px; height: 8px; border-radius: 999px; background: var(--bg-alt); margin: 0 auto 0.6rem; border: 1px solid var(--line); }
+        .id-head { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--cyan); }
+        .id-meta { display: grid; gap: 0.45rem; font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+        .id-meta div { display: flex; justify-content: space-between; }
+        .id-meta span { color: var(--muted); }
+        .id-back ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.45rem; font-size: 0.84rem; }
+        .id-back li::before { content: "✦ "; color: var(--gold); }
+        .lanyard-hint { margin-top: 0.7rem; font-size: 0.72rem; color: var(--muted); }
+
+        .quick-facts { display: grid; gap: 0.85rem; font-size: 0.88rem; }
+        .fact { padding-bottom: 0.7rem; border-bottom: 1px solid var(--line); }
+        .fact small { display: block; color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+        /* 3. SERVICES CAROUSEL */
+        .svc-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.85rem; margin-bottom: 1.25rem; }
+        .carousel-controls { display: flex; gap: 0.45rem; }
+        .icon-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--card); border: 1px solid var(--line); color: var(--ink);
+            display: grid; place-items: center; cursor: pointer;
+        }
+        .services-track {
+            display: flex; gap: 0.85rem; overflow-x: auto;
+            scroll-snap-type: x mandatory; scroll-behavior: smooth;
+            padding: 0.4rem 0 1rem; scrollbar-width: thin; scrollbar-color: var(--cyan) transparent;
+        }
+        .svc-slide {
+            flex: 0 0 88%; scroll-snap-align: start;
+            background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+            padding: 1.3rem; box-shadow: var(--shadow-3d);
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 205px;
+        }
+        .svc-num { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); }
+        .svc-slide h3 { margin: 0.45rem 0 0.4rem; font-size: 1.08rem; }
+        .svc-slide p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+        .svc-tag { margin-top: 1rem; align-self: flex-start; font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.62rem; border-radius: 999px; background: var(--bg-alt); border: 1px solid var(--line); }
+
+        /* 4. PERIODIC TABLE */
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.15rem 0; }
+        .filter-btn { padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+        .filter-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+        .stack-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+        .periodic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+        .el-tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0.85rem; cursor: pointer; transition: transform 0.2s ease, opacity 0.22s ease, border-color 0.2s ease; }
+        .el-tile:hover, .el-tile.active { transform: translateY(-2px); border-color: var(--cyan); }
+        .el-tile.dimmed { opacity: 0.25; }
+        .el-num { font-size: 0.66rem; color: var(--muted); font-weight: 600; }
+        .el-sym { font-size: 1.4rem; font-weight: 800; line-height: 1.1; margin: 0.12rem 0; color: var(--cyan); }
+        .el-name { font-size: 0.76rem; font-weight: 500; }
+        .inspector { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 1.3rem; box-shadow: var(--shadow-3d); }
+        .ins-sym { font-size: 2.3rem; font-weight: 800; color: var(--gold); line-height: 1; }
+        .ins-cat { display: inline-block; margin-top: 0.4rem; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+
+        /* 5. WORK ACCORDION */
+        .accordion { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1.35rem; }
+        .acc-item { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.15rem; cursor: pointer; box-shadow: var(--shadow-3d); transition: flex 0.5s var(--ease), border-color 0.25s ease; }
+        .acc-item.active { border-color: var(--cyan); cursor: default; }
+        .acc-num { font-size: 0.72rem; font-weight: 800; color: var(--gold); letter-spacing: 0.08em; }
+        .acc-title { font-size: 1.12rem; font-weight: 700; margin: 0.3rem 0 0; }
+        .acc-body { display: none; margin-top: 0.7rem; color: var(--muted); font-size: 0.88rem; }
+        .acc-item.active .acc-body { display: block; }
+        .acc-link { display: inline-flex; margin-top: 0.75rem; color: var(--cyan); font-weight: 600; font-size: 0.86rem; }
+
+        /* 6. ADD-ONS */
+        .addons-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; margin-top: 1.2rem; }
+        .addon-chip { display: flex; align-items: flex-start; gap: 0.7rem; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0.95rem 1rem; cursor: pointer; text-align: left; color: var(--ink); }
+        .addon-chip strong { display: block; font-size: 0.9rem; color: var(--ink); }
+        .addon-chip .addon-desc { font-size: 0.78rem; color: var(--muted); margin-top: 0.12rem; }
+        .addon-chip.selected { border-color: var(--gold); }
+        .addon-check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--muted); flex-shrink: 0; margin-top: 2px; display: grid; place-items: center; font-size: 0.72rem; font-weight: 800; }
+        .addon-chip.selected .addon-check { background: var(--gold); border-color: var(--gold); color: #111318; }
+        .addon-cta { margin-top: 1.25rem; padding: 1.1rem; border-radius: 18px; background: var(--card); border: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+
+        /* Footer */
+        footer { padding: 3rem 0 2.5rem; border-top: 1px solid var(--line); }
+        .contact-row { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
+
+        @media (min-width: 640px) {
+            .container { padding: 0 1.35rem; }
+            .svc-slide { flex: 0 0 46%; }
+            .periodic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .addons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 960px) {
+            .nav-links { display: flex; }
+            .mobile-subnav-wrap { display: none; }
+            .section { padding: 5.5rem 0; scroll-margin-top: 72px; }
+            .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.05fr) minmax(0, 0.35fr); gap: 1.5rem; }
+            .avatar-stage { width: min(390px, 30vw); }
+            .hero-right { display: flex; justify-content: flex-end; }
+            .about-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 0.65fr); }
+            .svc-slide { flex: 0 0 31.5%; }
+            .stack-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr); align-items: start; }
+            .inspector { position: sticky; top: 92px; }
+            .accordion { flex-direction: row; min-height: 310px; }
+            .acc-item { flex: 0.65; display: flex; flex-direction: column; justify-content: space-between; }
+            .acc-item.active { flex: 3; }
+            .addons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .lanyard-swing { animation: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="scroll-beam" id="scrollBeam"></div>
+
+<header class="nav">
+    <div class="nav-inner">
+        <a href="#top" class="brand">
+        <span class="brand-badge">
+          <img src="assets/logo.jpg" alt="codedbyshaunak" onerror="this.remove();this.parentNode.textContent='CS';" />
+        </span>
+            <span>codedbyshaunak</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="#about" data-section="about">Studio</a>
+            <a href="#services" data-section="services">Services</a>
+            <a href="#stack" data-section="stack">Stack</a>
+            <a href="#work" data-section="work">Work</a>
+            <a href="#addons" data-section="addons">Add-Ons</a>
+        </nav>
+        <div class="nav-actions">
+            <a href="#contact" class="pill-btn">Contact</a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle Light/Dark theme"></button>
+        </div>
+    </div>
+    <div class="mobile-subnav-wrap">
+        <nav class="mobile-subnav" aria-label="Section navigation">
+            <a href="#about" data-section="about">Studio</a>
+            <a href="#services" data-section="services">Services</a>
+            <a href="#stack" data-section="stack">Stack</a>
+            <a href="#work" data-section="work">Work</a>
+            <a href="#addons" data-section="addons">Add-Ons</a>
+            <a href="#contact" data-section="contact">Contact</a>
+        </nav>
+    </div>
+</header>
+
+<main id="top">
+    <section class="hero" id="hero">
+        <div class="watermark" aria-hidden="true">SHAUNAK</div>
+        <div class="container hero-grid">
+            <div>
+                <p class="eyebrow">Udyam-Registered Digital Studio</p>
+                <h1 class="hero-title">codedby<span class="serif-it">shaunak</span></h1>
+                <p class="hero-sub">Digital engineering, custom web apps, WhatsApp automation &amp; MT4/MT5 trading algorithms.</p>
+                <div class="hero-pills">
+                    <span class="chip">📍 Nashik &amp; Global • Open for projects</span>
+                    <span class="chip">🎓 MSc, University of Leeds</span>
+                </div>
+            </div>
+
+            <div class="hero-center">
+                <div class="avatar-stage">
+                    <img src="assets/avatar-boy.png" alt="Shaunak Deokute 3D Avatar" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 340%22><rect width=%22320%22 height=%22340%22 rx=%2228%22 fill=%22%23eceae3%22/><circle cx=%22160%22 cy=%22110%22 r=%2254%22 fill=%22%231c202b%22/><rect x=%2286%22 y=%22174%22 width=%22148%22 height=%22130%22 rx=%2232%22 fill=%22%2314161a%22/><rect x=%22106%22 y=%22220%22 width=%22108%22 height=%2268%22 rx=%2210%22 fill=%22%230284c7%22/></svg>';" />
+                </div>
+                <div class="hero-id-float">
+                    <span class="brand-badge">CS</span>
+                    <div>
+                        <strong>STUDIO ID</strong>
+                        <span>codedbyshaunak • Nashik, IN</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-right">
+                <a href="#work" class="explore-btn">Explore work &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt" id="about">
+        <div class="container about-grid">
+            <div>
+                <p class="eyebrow">01 / Studio Profile</p>
+                <h2>Built to ship <span class="serif-it">without bloat.</span></h2>
+                <p class="lead">
+                    <strong>codedbyshaunak</strong> is an Udyam-registered digital engineering studio founded by Shaunak Deokute (MSc, University of Leeds). We design and build fast, zero-dependency websites, internal business tools, WhatsApp Cloud API automations, and custom MT4/MT5 forex algorithms.
+                </p>
+
+                <div class="nda-spotlight" role="note" aria-label="Confidential Enterprise and Defence Context">
+                    <div class="nda-head">
+                        <span class="nda-badge">Confidential NDA Track Record</span>
+                        <div class="nda-orgs">
+                            <span class="nda-org">Tata Motors</span>
+                            <span class="nda-org">Bharat Forge</span>
+                            <span class="nda-org">Allterra</span>
+                        </div>
+                    </div>
+                    <p>
+                        Also contributed to sensitive enterprise and defence-related work involving Tata Motors, Bharat Forge, and Allterra.
+                        <span>Specific architecture and client repositories remain private under NDA.</span>
+                    </p>
+                </div>
+
+                <div class="contact-row">
+                    <a href="https://wa.me/919552060940" target="_blank" rel="noopener noreferrer" class="pill-btn">WhatsApp &rarr;</a>
+                    <a href="https://github.com/ShaunakDeokute" target="_blank" rel="noopener noreferrer" class="chip">GitHub ↗</a>
+                    <a href="https://instagram.com/codedbyshaunak" target="_blank" rel="noopener noreferrer" class="chip">Instagram ↗</a>
+                </div>
+            </div>
+
+            <div class="lanyard-rig">
+                <div class="lanyard-anchor" aria-hidden="true"></div>
+                <div class="lanyard-swing">
+                    <div class="lanyard-strap" aria-hidden="true"></div>
+                    <div class="lanyard-clip" aria-hidden="true"></div>
+                    <div class="id-perspective">
+                        <div class="id-card" id="idCard" role="button" tabindex="0" aria-label="Flip hanging Studio ID card">
+                            <div class="id-face id-front">
+                                <div>
+                                    <div class="id-slot"></div>
+                                    <div class="id-head"><span>STUDIO ID</span><span>CBS-2026</span></div>
+                                    <h3 style="margin-top:1.1rem;font-size:1.3rem;">codedbyshaunak</h3>
+                                    <p style="margin:0.25rem 0 0;color:var(--muted);font-size:0.84rem;">Digital Solutions &amp; Automation</p>
+                                </div>
+                                <div class="id-meta">
+                                    <div><span>BASE</span><strong>Nashik, IN</strong></div>
+                                    <div><span>MODE</span><strong>Custom Code</strong></div>
+                                    <div><span>STATUS</span><strong>Open</strong></div>
+                                </div>
+                            </div>
+                            <div class="id-face id-back">
+                                <div>
+                                    <div class="id-slot" style="background:#1c202b;border-color:rgba(255,255,255,.15);"></div>
+                                    <div class="id-head" style="color:var(--gold);"><span>WHAT WE BUILD</span><span>CBS</span></div>
+                                    <ul>
+                                        <li>Custom Websites &amp; Web Apps</li>
+                                        <li>Website Revamps &amp; Redesigns</li>
+                                        <li>Mobile &amp; In-House Systems</li>
+                                        <li>WhatsApp Cloud API Flows</li>
+                                        <li>MT4/MT5 Forex Algorithms</li>
+                                    </ul>
+                                </div>
+                                <p style="margin:0;font-size:0.78rem;color:#94a3b8;">Zero recurring plugin tax.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <span class="lanyard-hint">Tap card to flip back</span>
+            </div>
+
+            <div class="quick-facts">
+                <div class="fact"><small>Location</small><strong>Nashik, Maharashtra</strong></div>
+                <div class="fact"><small>Core Focus</small><strong>Web, Automation &amp; Algos</strong></div>
+                <div class="fact"><small>Registration</small><strong>Udyam-Registered Studio</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="services">
+        <div class="container">
+            <div class="svc-header">
+                <div>
+                    <p class="eyebrow">02 / Core Services</p>
+                    <h2>Six ways we <span class="serif-it">build for you.</span></h2>
+                </div>
+                <div class="carousel-controls" aria-label="Scroll services">
+                    <button class="icon-btn" id="svcPrev" aria-label="Previous service">&larr;</button>
+                    <button class="icon-btn" id="svcNext" aria-label="Next service">&rarr;</button>
+                </div>
+            </div>
+            <div class="services-track" id="servicesTrack">
+                <article class="svc-slide"><div><span class="svc-num">01 / WEB</span><h3>Custom Websites &amp; Web Apps</h3><p>Fast, mobile-first HTML5, CSS3 &amp; JavaScript sites built from scratch without bloated templates.</p></div><span class="svc-tag">Zero plugin tax</span></article>
+                <article class="svc-slide"><div><span class="svc-num">02 / REVAMP</span><h3>Website Revamps</h3><p>Redesigning slow or outdated sites into clean, modern, high-converting digital experiences.</p></div><span class="svc-tag">Mobile-first UX</span></article>
+                <article class="svc-slide"><div><span class="svc-num">03 / MOBILE</span><h3>Mobile Applications</h3><p>Lightweight, purpose-built mobile and responsive apps tailored to customer or field workflows.</p></div><span class="svc-tag">Field &amp; client ready</span></article>
+                <article class="svc-slide"><div><span class="svc-num">04 / SYSTEMS</span><h3>In-House &amp; Dedicated Tools</h3><p>Custom booking portals, internal dashboards, and Google Sheets/webhook automation systems.</p></div><span class="svc-tag">Built to workflow</span></article>
+                <article class="svc-slide"><div><span class="svc-num">05 / WHATSAPP</span><h3>WhatsApp Cloud API &amp; Alerts</h3><p>Automated replies, lead routing, scheduled alerts, and bulk notification pipelines.</p></div><span class="svc-tag">Cloud API</span></article>
+                <article class="svc-slide"><div><span class="svc-num">06 / FOREX</span><h3>Custom MT4/MT5 Algorithms</h3><p>Rule-based MetaTrader Expert Advisors coded to your exact entry, stop-loss, and risk rules.</p></div><span class="svc-tag">Backtest ready</span></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt" id="stack">
+        <div class="container">
+            <p class="eyebrow">03 / Capabilities</p>
+            <h2>The periodic table <span class="serif-it">of our stack.</span></h2>
+            <div class="filter-bar" id="filterBar">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="frontend">Frontend</button>
+                <button class="filter-btn" data-filter="data">Data &amp; BI</button>
+                <button class="filter-btn" data-filter="tools">Tools &amp; APIs</button>
+            </div>
+            <div class="stack-layout">
+                <div class="periodic-grid">
+                    <div class="el-tile active" data-cat="frontend" data-sym="Ht" data-name="HTML5" data-desc="Semantic, fast-loading structure for every custom build."><div class="el-num">01</div><div class="el-sym">Ht</div><div class="el-name">HTML5</div></div>
+                    <div class="el-tile" data-cat="frontend" data-sym="Cs" data-name="CSS3" data-desc="Mobile-first layouts, 3D transforms, and zero-bloat styling."><div class="el-num">02</div><div class="el-sym">Cs</div><div class="el-name">CSS3</div></div>
+                    <div class="el-tile" data-cat="frontend" data-sym="Js" data-name="JavaScript" data-desc="Interactive UI logic, scroll effects, and API integrations."><div class="el-num">03</div><div class="el-sym">Js</div><div class="el-name">JavaScript</div></div>
+                    <div class="el-tile" data-cat="tools" data-sym="Wa" data-name="WhatsApp API" data-desc="Cloud API webhooks, alerts, and automated inquiry flows."><div class="el-num">04</div><div class="el-sym">Wa</div><div class="el-name">WhatsApp API</div></div>
+                    <div class="el-tile" data-cat="tools" data-sym="Mt" data-name="MT4 / MT5" data-desc="Custom Expert Advisors coded to strategy rules."><div class="el-num">05</div><div class="el-sym">Mt</div><div class="el-name">MT4 / MT5</div></div>
+                    <div class="el-tile" data-cat="data" data-sym="Sq" data-name="SQL" data-desc="Relational schema design for MySQL &amp; PostgreSQL."><div class="el-num">06</div><div class="el-sym">Sq</div><div class="el-name">SQL</div></div>
+                    <div class="el-tile" data-cat="data" data-sym="Pb" data-name="Power BI" data-desc="Clear KPI reporting and business performance dashboards."><div class="el-num">07</div><div class="el-sym">Pb</div><div class="el-name">Power BI</div></div>
+                    <div class="el-tile" data-cat="tools" data-sym="Cf" data-name="Cloudflare" data-desc="Zero-cost edge hosting, tunnels, and fast global delivery."><div class="el-num">08</div><div class="el-sym">Cf</div><div class="el-name">Cloudflare</div></div>
+                </div>
+                <aside class="inspector">
+                    <div class="ins-sym" id="insSym">Ht</div>
+                    <span class="ins-cat" id="insCat">Frontend</span>
+                    <h3 id="insName" style="margin-top:0.35rem;">HTML5</h3>
+                    <p id="insDesc" style="margin:0.5rem 0 0;color:var(--muted);font-size:0.9rem;">Semantic, fast-loading structure for every custom build.</p>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="work">
+        <div class="container">
+            <p class="eyebrow">04 / Selected Work</p>
+            <h2>Things we've <span class="serif-it">built.</span></h2>
+            <div class="accordion" id="accordion">
+                <article class="acc-item active"><div><span class="acc-num">01 / PLATFORM</span><h3 class="acc-title">Shree Trimbakam</h3><div class="acc-body"><p style="margin:0;">Multi-page digital booking platform and cultural portal engineered for mobile speed, automated workflows, and Search Console readiness. Role: Co-founder &amp; Technical Lead.</p><a class="acc-link" href="https://shreetrimbakam.com/" target="_blank" rel="noopener noreferrer">Visit shreetrimbakam.com &rarr;</a></div></div></article>
+                <article class="acc-item"><div><span class="acc-num">02 / MULTILINGUAL</span><h3 class="acc-title">Shree Trimbakraj Jyotish</h3><div class="acc-body"><p style="margin:0;">Custom bilingual website built with dynamic animations, structured schemas, and analytics setup. Role: Website &amp; Analytics.</p><a class="acc-link" href="https://shreetrimbakrajjyotish.com/" target="_blank" rel="noopener noreferrer">Visit shreetrimbakrajjyotish.com &rarr;</a></div></div></article>
+                <article class="acc-item"><div><span class="acc-num">03 / AUTOMATION</span><h3 class="acc-title">WhatsApp Cloud API</h3><div class="acc-body"><p style="margin:0;">Automated inquiry dispatch, webhook dashboards, and scheduled alert pipelines reducing manual customer follow-up.</p><a class="acc-link" href="https://wa.me/919552060940?text=Hi%20codedbyshaunak%2C%20let%27s%20discuss%20WhatsApp%20automation." target="_blank" rel="noopener noreferrer">Request a walkthrough &rarr;</a></div></div></article>
+                <article class="acc-item"><div><span class="acc-num">04 / TRADING</span><h3 class="acc-title">MT4 / MT5 Forex Algos</h3><div class="acc-body"><p style="margin:0;">Custom-coded Expert Advisors implementing client-defined breakout rules, stop-loss controls, and backtestable execution logic.</p><a class="acc-link" href="https://wa.me/919552060940?text=Hi%20codedbyshaunak%2C%20I%20want%20to%20discuss%20an%20MT4%2FMT5%20algo." target="_blank" rel="noopener noreferrer">Discuss your strategy &rarr;</a></div></div></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt" id="addons">
+        <div class="container">
+            <p class="eyebrow">05 / Optional Add-Ons</p>
+            <h2>What you can <span class="serif-it">add on.</span></h2>
+            <p class="lead">Select any extras below and dispatch a pre-filled WhatsApp brief directly to codedbyshaunak.</p>
+            <div class="addons-grid">
+                <button type="button" class="addon-chip" data-addon="WhatsApp Lead Routing"><span class="addon-check"></span><div><strong>WhatsApp Lead Routing</strong><div class="addon-desc">Pre-filled instant inquiries</div></div></button>
+                <button type="button" class="addon-chip" data-addon="Google Sheets Sync"><span class="addon-check"></span><div><strong>Google Sheets Sync</strong><div class="addon-desc">Auto-log leads &amp; bookings</div></div></button>
+                <button type="button" class="addon-chip" data-addon="Bilingual Toggle"><span class="addon-check"></span><div><strong>Bilingual Toggle</strong><div class="addon-desc">English + regional language</div></div></button>
+                <button type="button" class="addon-chip" data-addon="Analytics & Tracking"><span class="addon-check"></span><div><strong>Analytics &amp; Tracking</strong><div class="addon-desc">Traffic &amp; conversion visibility</div></div></button>
+                <button type="button" class="addon-chip" data-addon="Zero-Cost Hosting Setup"><span class="addon-check"></span><div><strong>Zero-Cost Hosting Setup</strong><div class="addon-desc">Cloudflare / GitHub Pages</div></div></button>
+                <button type="button" class="addon-chip" data-addon="Domain & Mail Setup"><span class="addon-check"></span><div><strong>Domain &amp; Mail Setup</strong><div class="addon-desc">Branded email integration</div></div></button>
+            </div>
+            <div class="addon-cta">
+                <span id="addonSummary" style="font-weight:600;font-size:0.9rem;">No add-ons selected yet.</span>
+                <a id="addonWaBtn" class="pill-btn" href="https://wa.me/919552060940?text=Hi%20codedbyshaunak%2C%20I%27d%20like%20to%20start%20a%20project." target="_blank" rel="noopener noreferrer">Send Brief on WhatsApp &rarr;</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer id="contact" class="section" style="padding:3rem 0 2.5rem;">
+    <div class="container">
+        <div class="nda-spotlight" style="margin-top:0;margin-bottom:1.5rem;">
+            <div class="nda-head">
+                <span class="nda-badge">Enterprise &amp; Defence NDA</span>
+                <div class="nda-orgs">
+                    <span class="nda-org">Tata Motors</span>
+                    <span class="nda-org">Bharat Forge</span>
+                    <span class="nda-org">Allterra</span>
+                </div>
+            </div>
+            <p>Also contributed to sensitive enterprise and defence-related work involving Tata Motors, Bharat Forge, and Allterra. <span>Specific architecture and client repositories remain private under NDA.</span></p>
+        </div>
+        <h2>Ready to build with <span class="serif-it">codedbyshaunak?</span></h2>
+        <div class="contact-row">
+            <a class="pill-btn" href="https://wa.me/919552060940" target="_blank" rel="noopener noreferrer">WhatsApp +91 9552060940</a>
+            <a class="chip" href="mailto:shaunakdeokute@gmail.com">shaunakdeokute@gmail.com</a>
+            <a class="chip" href="https://instagram.com/codedbyshaunak" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a class="chip" href="https://github.com/ShaunakDeokute" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <p style="margin:1.75rem 0 0;font-size:0.78rem;color:var(--muted);">&copy; 2026 codedbyshaunak • Nashik, Maharashtra, India.</p>
+    </div>
+</footer>
+
+<script>
+    document.getElementById("themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
+
+    const beam = document.getElementById("scrollBeam");
+    window.addEventListener("scroll", () => {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        beam.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4)})`;
+    }, { passive: true });
+
+    const sections = document.querySelectorAll("section[id], footer[id]");
+    const navLinks = document.querySelectorAll("[data-section]");
+    const setActiveNav = (id) => {
+        navLinks.forEach((link) => {
+            const match = link.dataset.section === id;
+            link.classList.toggle("active", match);
+            if (match && link.closest(".mobile-subnav")) {
+                link.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+            }
+        });
+    };
+    const spy = new IntersectionObserver(
+        (entries) => entries.forEach((entry) => { if (entry.isIntersecting) setActiveNav(entry.target.id); }),
+        { rootMargin: "-35% 0px -55% 0px", threshold: 0.01 }
+    );
+    sections.forEach((sec) => { if (sec.id !== "hero") spy.observe(sec); });
+
+    const idCard = document.getElementById("idCard");
+    const flipCard = () => idCard.classList.toggle("flipped");
+    idCard.addEventListener("click", flipCard);
+    idCard.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipCard(); } });
+
+    const track = document.getElementById("servicesTrack");
+    document.getElementById("svcPrev").addEventListener("click", () => track.scrollBy({ left: -Math.max(260, track.clientWidth * 0.75), behavior: "smooth" }));
+    document.getElementById("svcNext").addEventListener("click", () => track.scrollBy({ left: Math.max(260, track.clientWidth * 0.75), behavior: "smooth" }));
+
+    const tiles = document.querySelectorAll(".el-tile");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    tiles.forEach((tile) => {
+        const inspect = () => {
+            tiles.forEach((t) => t.classList.remove("active"));
+            tile.classList.add("active");
+            document.getElementById("insSym").textContent = tile.dataset.sym;
+            document.getElementById("insCat").textContent = tile.dataset.cat;
+            document.getElementById("insName").textContent = tile.dataset.name;
+            document.getElementById("insDesc").textContent = tile.dataset.desc;
+        };
+        tile.addEventListener("click", inspect);
+        tile.addEventListener("mouseenter", inspect);
+    });
+    filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const f = btn.dataset.filter;
+            filterBtns.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            tiles.forEach((t) => t.classList.toggle("dimmed", f !== "all" && t.dataset.cat !== f));
+        });
+    });
+
+    const accItems = document.querySelectorAll(".acc-item");
+    accItems.forEach((item) => item.addEventListener("click", () => {
+        accItems.forEach((i) => i.classList.remove("active"));
+        item.classList.add("active");
+    }));
+
+    const addonBtns = document.querySelectorAll(".addon-chip");
+    const addonSummary = document.getElementById("addonSummary");
+    const addonWaBtn = document.getElementById("addonWaBtn");
+    const selected = new Set();
+    addonBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const name = btn.dataset.addon;
+            btn.classList.toggle("selected");
+            const check = btn.querySelector(".addon-check");
+            if (selected.has(name)) { selected.delete(name); check.textContent = ""; }
+            else { selected.add(name); check.textContent = "✓"; }
+            const list = Array.from(selected);
+            addonSummary.textContent = list.length ? `Selected (${list.length}): ${list.join(", ")}` : "No add-ons selected yet.";
+            const msg = list.length
+                ? `Hi codedbyshaunak, I'm interested in a project with these add-ons: ${list.join(", ")}.`
+                : "Hi codedbyshaunak, I'd like to start a project.";
+            addonWaBtn.href = `https://wa.me/919552060940?text=${encodeURIComponent(msg)}`;
+        });
+    });
+</script>
+</body>
+</html>
