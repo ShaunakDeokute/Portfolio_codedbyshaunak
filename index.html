@@ -55,7 +55,7 @@
         }
         a { color: inherit; text-decoration: none; }
         button { font-family: inherit; color: inherit; }
-        img { max-width: 100%; height: auto; display: block; }
+        img, video { max-width: 100%; height: auto; display: block; }
 
         /* Scroll Progress Bar */
         .scroll-beam {
@@ -276,22 +276,52 @@
         }
 
         .hero-center { display: flex; flex-direction: column; align-items: center; }
-        .avatar-stage { width: min(220px, 66vw); filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.2)); }
-        .avatar-stage img { border-radius: 20px; }
+        .avatar-stage {
+            position: relative;
+            width: min(240px, 70vw);
+            filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.22));
+        }
+        .avatar-stage video,
+        .avatar-stage img {
+            width: 100%;
+            border-radius: 20px;
+            background: transparent;
+            object-fit: cover;
+            object-position: top center;
+        }
         .hero-id-float {
-            margin-top: -16px;
+            margin-top: -12px;
+            position: relative;
+            z-index: 3;
             background: var(--card);
             border: 1px solid var(--line);
             border-radius: 14px;
-            padding: 0.6rem 0.85rem;
+            padding: 0.55rem 0.8rem;
             box-shadow: var(--shadow-3d);
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 0.55rem;
             font-size: 0.74rem;
         }
         .hero-id-float strong { display: block; font-size: 0.78rem; color: var(--ink); }
         .hero-id-float span { color: var(--muted); font-size: 0.68rem; }
+        .intro-controls { display: inline-flex; align-items: center; gap: 0.3rem; margin-left: auto; }
+        .intro-btn {
+            padding: 0.36rem 0.68rem;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--ink);
+            color: var(--bg);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .intro-btn.secondary {
+            background: var(--bg-alt);
+            color: var(--ink);
+        }
 
         .explore-btn {
             display: inline-flex; align-items: center; gap: 0.45rem;
@@ -414,6 +444,10 @@
             display: flex; gap: 0.85rem; overflow-x: auto;
             scroll-snap-type: x mandatory; scroll-behavior: smooth;
             padding: 0.4rem 0 1rem; scrollbar-width: thin; scrollbar-color: var(--cyan) transparent;
+        }
+        .services-track.is-auto-scrolling {
+            scroll-snap-type: none;
+            scroll-behavior: auto;
         }
         .svc-slide {
             flex: 0 0 88%; scroll-snap-align: start;
@@ -544,14 +578,35 @@
             </div>
 
             <div class="hero-center">
-                <div class="avatar-stage">
-                    <img src="assets/avatar-boy.png" alt="Shaunak Deokute 3D Avatar" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 340%22><rect width=%22320%22 height=%22340%22 rx=%2228%22 fill=%22%23eceae3%22/><circle cx=%22160%22 cy=%22110%22 r=%2254%22 fill=%22%231c202b%22/><rect x=%2286%22 y=%22174%22 width=%22148%22 height=%22130%22 rx=%2232%22 fill=%22%2314161a%22/><rect x=%22106%22 y=%22220%22 width=%22108%22 height=%2268%22 rx=%2210%22 fill=%22%230284c7%22/></svg>';" />
+                <div class="avatar-stage" id="avatarStage" data-speaking="false">
+                    <video
+                            id="avatarAlpha"
+                            autoplay
+                            muted
+                            loop
+                            playsinline
+                            preload="auto"
+                            poster="assets/avatar-boy.png"
+                            aria-label="Shaunak Deokute animated 3D avatar"
+                    >
+                        <source src="assets/avatar-alpha.webm" type="video/webm" />
+                        <img
+                                src="assets/avatar-boy.png"
+                                alt="Shaunak Deokute 3D Avatar"
+                                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 340%22><rect width=%22320%22 height=%22340%22 rx=%2228%22 fill=%22%23eceae3%22/><circle cx=%22160%22 cy=%22110%22 r=%2254%22 fill=%22%231c202b%22/><rect x=%2286%22 y=%22174%22 width=%22148%22 height=%22130%22 rx=%2232%22 fill=%22%2314161a%22/><rect x=%22106%22 y=%22220%22 width=%22108%22 height=%2268%22 rx=%2210%22 fill=%22%230284c7%22/></svg>';"
+                        />
+                    </video>
+                    <audio id="introAudio" src="assets/intro.mp4" autoplay preload="auto"></audio>
                 </div>
                 <div class="hero-id-float">
                     <span class="brand-badge">CS</span>
                     <div>
                         <strong>STUDIO ID</strong>
-                        <span>codedbyshaunak • Nashik, IN</span>
+                        <span id="introStatus">Starting intro...</span>
+                    </div>
+                    <div class="intro-controls" role="group" aria-label="Intro playback controls">
+                        <button type="button" class="intro-btn" id="toggleIntroBtn" aria-pressed="false">Pause</button>
+                        <button type="button" class="intro-btn secondary" id="restartIntroBtn">Restart</button>
                     </div>
                 </div>
             </div>
@@ -785,8 +840,71 @@
     idCard.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipCard(); } });
 
     const track = document.getElementById("servicesTrack");
-    document.getElementById("svcPrev").addEventListener("click", () => track.scrollBy({ left: -Math.max(260, track.clientWidth * 0.75), behavior: "smooth" }));
-    document.getElementById("svcNext").addEventListener("click", () => track.scrollBy({ left: Math.max(260, track.clientWidth * 0.75), behavior: "smooth" }));
+    const svcPrev = document.getElementById("svcPrev");
+    const svcNext = document.getElementById("svcNext");
+
+    let autoScrollPaused = false;
+    let resumeTimer = null;
+    let lastFrameTime = 0;
+    let virtualScroll = 0;
+    const AUTO_SCROLL_PX_PER_SEC = 34;
+
+    function pauseAutoScroll(delayMs = 0) {
+        autoScrollPaused = true;
+        track.classList.remove("is-auto-scrolling");
+        clearTimeout(resumeTimer);
+        if (delayMs > 0) {
+            resumeTimer = setTimeout(() => {
+                virtualScroll = track.scrollLeft;
+                autoScrollPaused = false;
+                lastFrameTime = 0;
+            }, delayMs);
+        }
+    }
+
+    function stepByCard(direction) {
+        pauseAutoScroll(4000);
+        const step = Math.max(260, track.clientWidth * 0.75) * direction;
+        track.scrollBy({ left: step, behavior: "smooth" });
+    }
+
+    svcPrev.addEventListener("click", () => stepByCard(-1));
+    svcNext.addEventListener("click", () => stepByCard(1));
+
+    track.addEventListener("pointerenter", () => pauseAutoScroll(0));
+    track.addEventListener("pointerleave", () => {
+        virtualScroll = track.scrollLeft;
+        autoScrollPaused = false;
+        lastFrameTime = 0;
+    });
+    track.addEventListener("focusin", () => pauseAutoScroll(0));
+    track.addEventListener("focusout", () => {
+        virtualScroll = track.scrollLeft;
+        autoScrollPaused = false;
+        lastFrameTime = 0;
+    });
+    track.addEventListener("touchstart", () => pauseAutoScroll(4000), { passive: true });
+    track.addEventListener("wheel", () => pauseAutoScroll(3500), { passive: true });
+
+    function tickServicesCarousel(now) {
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (!autoScrollPaused && maxScroll > 4) {
+            track.classList.add("is-auto-scrolling");
+            virtualScroll += AUTO_SCROLL_PX_PER_SEC * dt;
+            if (virtualScroll >= maxScroll - 1) {
+                virtualScroll = 0;
+            }
+            track.scrollLeft = virtualScroll;
+        }
+
+        requestAnimationFrame(tickServicesCarousel);
+    }
+
+    requestAnimationFrame(tickServicesCarousel);
 
     const tiles = document.querySelectorAll(".el-tile");
     const filterBtns = document.querySelectorAll(".filter-btn");
@@ -835,6 +953,119 @@
                 : "Hi codedbyshaunak, I'd like to start a project.";
             addonWaBtn.href = `https://wa.me/919552060940?text=${encodeURIComponent(msg)}`;
         });
+    });
+
+    const avatarStage = document.getElementById("avatarStage");
+    const avatarVideo = document.getElementById("avatarAlpha");
+    const introAudio = document.getElementById("introAudio");
+    const statusEl = document.getElementById("introStatus");
+    const toggleBtn = document.getElementById("toggleIntroBtn");
+    const restartBtn = document.getElementById("restartIntroBtn");
+
+    let audioUnlocked = false;
+    let manualPause = false;
+
+    function syncAvatar() {
+        if (avatarVideo && introAudio && Number.isFinite(avatarVideo.duration) && avatarVideo.duration > 0) {
+            const target = introAudio.currentTime % avatarVideo.duration;
+            if (Math.abs(avatarVideo.currentTime - target) > 0.25) {
+                avatarVideo.currentTime = target;
+            }
+        }
+    }
+
+    function setUiState(state) {
+        const isSpeaking = state === "speaking";
+        if (avatarStage) avatarStage.dataset.speaking = isSpeaking ? "true" : "false";
+        if (toggleBtn) {
+            toggleBtn.textContent = isSpeaking ? "Pause" : "Resume";
+            toggleBtn.setAttribute("aria-pressed", isSpeaking ? "false" : "true");
+        }
+        if (statusEl) {
+            if (isSpeaking) statusEl.textContent = "Speaking intro...";
+            else if (state === "paused") statusEl.textContent = "Paused";
+            else statusEl.textContent = "Silent loop (tap page for sound)";
+        }
+    }
+
+    async function ensureVideoPlaying() {
+        if (!avatarVideo) return;
+        avatarVideo.muted = true;
+        avatarVideo.loop = true;
+        syncAvatar();
+        try { await avatarVideo.play(); } catch {}
+    }
+
+    async function startBoth({ reset = false } = {}) {
+        if (!introAudio) return;
+        manualPause = false;
+        if (reset) {
+            introAudio.currentTime = 0;
+            if (avatarVideo) avatarVideo.currentTime = 0;
+        }
+        await ensureVideoPlaying();
+        try {
+            await introAudio.play();
+            audioUnlocked = true;
+            setUiState("speaking");
+        } catch {
+            setUiState("muted");
+        }
+    }
+
+    function pauseBoth() {
+        manualPause = true;
+        if (introAudio) introAudio.pause();
+        if (avatarVideo) avatarVideo.pause();
+        setUiState("paused");
+    }
+
+    function removeUnlockListeners() {
+        document.removeEventListener("pointerdown", unlockOnGesture, true);
+        document.removeEventListener("keydown", unlockOnGesture);
+    }
+
+    async function unlockOnGesture() {
+        if (audioUnlocked || manualPause) {
+            removeUnlockListeners();
+            return;
+        }
+        await startBoth({ reset: false });
+        if (audioUnlocked) removeUnlockListeners();
+    }
+
+    startBoth({ reset: false });
+
+    document.addEventListener("pointerdown", unlockOnGesture, { capture: true });
+    document.addEventListener("keydown", unlockOnGesture);
+
+    toggleBtn?.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (introAudio && !introAudio.paused) {
+            pauseBoth();
+        } else {
+            await startBoth({ reset: false });
+            if (audioUnlocked) removeUnlockListeners();
+        }
+    });
+
+    restartBtn?.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await startBoth({ reset: true });
+        if (audioUnlocked) removeUnlockListeners();
+    });
+
+    introAudio?.addEventListener("timeupdate", () => {
+        if (!introAudio.paused) syncAvatar();
+    });
+
+    introAudio?.addEventListener("ended", () => {
+        introAudio.currentTime = 0;
+        if (avatarVideo) {
+            avatarVideo.pause();
+            avatarVideo.currentTime = 0;
+        }
+        setUiState("paused");
     });
 </script>
 </body>
